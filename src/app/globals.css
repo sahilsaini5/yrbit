@@ -54,9 +54,12 @@ body::after {
   background: var(--accent);
   color: var(--paper);
 }
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+/* In the base layer, so components can replace it with their own focus style (unlayered CSS would always win). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
 }
 
 @layer components {
@@ -602,7 +605,7 @@ html {
     min-width: 0;
     background: transparent;
     border: 0;
-    outline: 0;
+    outline: 0; /* the whole field row lights up instead (.field-row:focus-within) */
     color: var(--bone);
     font: 500 15px var(--mono);
     padding: 20px 12px 20px 1px;
