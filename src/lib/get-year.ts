@@ -1,5 +1,5 @@
 import 'server-only';
-import { cacheLife } from 'next/cache';
+import { cacheLife, io } from 'next/cache';
 import { fetchYear, isCoolingDown } from './github';
 import { computeStats } from './stats';
 import type { YearStats } from './types';
@@ -48,6 +48,7 @@ export async function getYear(login: string): Promise<YearResult> {
     throw new Error('GITHUB_TOKEN is not set. Add it to .env.local, or to the Vercel project settings.');
   }
 
+  await io(); // the clock is request-time data: never bake "today" into a prerendered shell
   const day = new Date().toISOString().slice(0, 10);
   try {
     const result = await loadYear(login.toLowerCase(), day);
