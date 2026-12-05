@@ -1,5 +1,6 @@
 import 'server-only';
 import { cacheLife, io } from 'next/cache';
+import { cache } from 'react';
 import { fetchYear, isCoolingDown } from './github';
 import { computeStats } from './stats';
 import type { YearStats } from './types';
@@ -41,8 +42,11 @@ async function loadYear(login: string, day: string): Promise<Loaded> {
   }
 }
 
-/** The one place that asks for a year, shared by the API route and the /[username] page. */
-export async function getYear(login: string): Promise<YearResult> {
+/**
+ * The one place that asks for a year, shared by the API route and the pages.
+ * Wrapped in React's cache so a page and its metadata share one lookup per request.
+ */
+export const getYear = cache(async function getYear(login: string): Promise<YearResult> {
   // A missing token is a deploy mistake: fail loudly as a 500, not as "GitHub is down".
   if (!process.env.GITHUB_TOKEN) {
     throw new Error('GITHUB_TOKEN is not set. Add it to .env.local, or to the Vercel project settings.');
@@ -57,4 +61,4 @@ export async function getYear(login: string): Promise<YearResult> {
     // The error arrives redacted from the cache scope; the circuit breaker knows whether GitHub is limiting us.
     return { ok: false, code: isCoolingDown() ? 'rate_limited' : 'unavailable' };
   }
-}
+});

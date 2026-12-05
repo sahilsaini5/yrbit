@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Kode_Mono, Martian_Mono } from 'next/font/google';
+import { DitherFills } from '@/components/DitherFills';
 import { SiteHeader } from '@/components/SiteHeader';
 import './globals.css';
 
@@ -18,8 +19,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${kode.variable} ${martian.variable}`}>
+    <html lang="en" className={`${kode.variable} ${martian.variable}`} data-scroll-behavior="smooth">
       <body>
+        <DitherFills />
         <SiteHeader />
         {children}
       </body>
