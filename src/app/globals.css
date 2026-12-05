@@ -406,3 +406,10 @@ body::after {
     transition: none !important;
   }
 }
+
+@layer components {
+  .btn:disabled {
+    cursor: progress;
+    opacity: 0.65;
+  }
+}

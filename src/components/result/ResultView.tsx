@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { caption, socialCaption, summary } from '@/components/poster/copy';
 import { loadDitherwave } from '@/components/poster/dither';
+import { downloadPoster } from '@/components/poster/export';
 import { toPosterModel } from '@/components/poster/model';
 import { renderPoster } from '@/components/poster/render';
 import { revealPoster } from '@/components/poster/reveal';
@@ -32,6 +33,24 @@ export function ResultView({ stats }: ResultViewProps) {
   const glareRef = useRef<HTMLSpanElement>(null);
   const shadowRef = useRef<HTMLCanvasElement>(null);
   const floorRef = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState(false);
+  const [saved, setSaved] = useState<'idle' | 'saved' | 'failed'>('idle');
+  const savedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(savedTimer.current), []);
+
+  const download = async () => {
+    const poster = posterRef.current;
+    if (!poster || !ready) return;
+    try {
+      await downloadPoster(poster, model.login);
+      setSaved('saved');
+    } catch (error: unknown) {
+      console.error('[yearbit] Download failed.', error);
+      setSaved('failed');
+    }
+    clearTimeout(savedTimer.current);
+    savedTimer.current = setTimeout(() => setSaved('idle'), 1800);
+  };
 
   // Print the poster, then let it materialise.
   useEffect(() => {
@@ -48,6 +67,7 @@ export function ResultView({ stats }: ResultViewProps) {
         if (!result || cancelled) return;
         poster.dataset.engine = result.engine;
         poster.dataset.ready = 'true';
+        setReady(true);
         stopReveal = revealPoster(poster, overlay);
       })
       .catch((error: unknown) => {
@@ -136,7 +156,13 @@ export function ResultView({ stats }: ResultViewProps) {
         </h1>
         <p className="cap">{caption(model)}</p>
         <div className="actions">
-          <CopyButton text={shareUrl} label="Copy link" className="btn primary" />
+          <button type="button" className="btn primary" onClick={download} disabled={!ready} aria-busy={!ready}>
+            <span aria-live="polite">
+              {!ready ? 'Printing…' : saved === 'saved' ? 'Saved ✓' : saved === 'failed' ? 'Try again' : 'Download PNG'}
+            </span>
+            {ready && saved === 'idle' && <span aria-hidden="true">↓</span>}
+          </button>
+          <CopyButton text={shareUrl} label="Copy link" />
         </div>
         <div className="url">
           <b>{origin ? `${new URL(origin).host}/${model.login}` : `/${model.login}`}</b>
