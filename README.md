@@ -8,7 +8,7 @@
 
 <p align="center">
   Type a username, get a dithered 1080 × 1350 poster of your year in code, download the PNG.<br>
-  <a href="https://yearbit.vercel.app"><b>yearbit.vercel.app</b></a>
+  <a href="https://yrbit.vercel.app"><b>yrbit.vercel.app</b></a>
 </p>
 
 ---
@@ -19,7 +19,7 @@ A poster laid out like a printed annual report, sized for the LinkedIn and Insta
 
 - **Your contribution grid as a print plate.** 53 weeks of activity, inked through a 15° halftone screen.
 - **The numbers that matter.** Total contributions, longest and current streak, active days, best day, busiest month and weekday, top 3 languages and repos, and a commits / pull requests / issues / reviews breakdown.
-- **A shareable link.** `yearbit.vercel.app/<username>` renders anyone's poster directly.
+- **A shareable link.** `yrbit.vercel.app/<username>` renders anyone's poster directly.
 
 No sign-in, no accounts, nothing stored. Only public contributions are read (private ones appear as a count, if the user has chosen to show them on their profile).
 
@@ -81,8 +81,8 @@ You need Node 20+ and a GitHub token.
 1. **Create a token with no scopes.** At [github.com/settings/tokens](https://github.com/settings/tokens), create either a classic token with no boxes ticked, or a fine-grained token with "Public repositories (read-only)". It only ever reads public data, so never give it more.
 2. **Install and configure:**
    ```bash
-   git clone https://github.com/sahilsaini5/yearbit.git
-   cd yearbit
+   git clone https://github.com/sahilsaini5/yrbit.git
+   cd yrbit
    npm install
    cp .env.example .env.local   # then paste your token after GITHUB_TOKEN=
    ```

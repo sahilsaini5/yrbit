@@ -4,7 +4,7 @@ import type { PosterModel } from './model';
 
 export const nf = (n: number): string => n.toLocaleString('en-US');
 
-const REPO_LINK = 'github.com/sahilsaini5/yearbit';
+const REPO_LINK = 'github.com/sahilsaini5/yrbit';
 
 export function summary(m: PosterModel): string {
   const streak = m.longest ? `longest streak ${m.longest.len} day${m.longest.len === 1 ? '' : 's'}` : 'no streak yet';

@@ -149,7 +149,7 @@ describe('copy', () => {
     );
     expect(caption(m)).toBe('200 active days, a 21-day streak in March, mostly Rust.');
     expect(socialCaption(m)).toBe(
-      'My 2026 on GitHub, printed: 1,234 contributions, a 21-day streak, and a lot of Rust. Made with yearbit → github.com/sahilsaini5/yearbit',
+      'My 2026 on GitHub, printed: 1,234 contributions, a 21-day streak, and a lot of Rust. Made with yearbit → github.com/sahilsaini5/yrbit',
     );
   });
 });

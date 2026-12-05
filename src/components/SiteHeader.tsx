@@ -10,7 +10,7 @@ export function SiteHeader() {
         <Link className="link" href="/#how">
           How it works
         </Link>
-        <a className="btn" href="https://github.com/sahilsaini5/yearbit" target="_blank" rel="noopener noreferrer">
+        <a className="btn" href="https://github.com/sahilsaini5/yrbit" target="_blank" rel="noopener noreferrer">
           <span className="star" aria-hidden="true">
             ★
           </span>{' '}

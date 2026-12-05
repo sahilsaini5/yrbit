@@ -421,7 +421,7 @@ export function drawPoster(ctx: CanvasRenderingContext2D, m: PosterModel, L: Pos
   const fw = yw + ctx.measureText('bit').width;
   ctx.font = `500 11px ${MONO}`;
   ctx.fillStyle = 'rgba(234,227,210,.86)';
-  ctx.fillText('·  github.com/sahilsaini5/yearbit', M + fw + 12, 1300);
+  ctx.fillText('·  github.com/sahilsaini5/yrbit', M + fw + 12, 1300);
   ctx.font = `500 9px ${MONO}`;
   ctx.fillStyle = DIM;
   const printed = `PRINTED ${String(printedAt.getDate()).padStart(2, '0')}·${String(printedAt.getMonth() + 1).padStart(2, '0')}·${printedAt.getFullYear()}`;
