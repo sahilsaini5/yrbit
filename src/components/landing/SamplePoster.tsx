@@ -13,7 +13,7 @@ interface SamplePosterProps {
   stats: YearStats;
 }
 
-/** A real poster, taped to the page: printed quietly, revealed when scrolled into view, tilting while visible. */
+/** A real poster, taped to the page: printed when near, revealed when scrolled into view, tilting while visible. */
 export function SamplePoster({ stats }: SamplePosterProps) {
   const model = useMemo(() => toPosterModel(stats), [stats]);
   const printRef = useRef<HTMLElement>(null);
@@ -21,6 +21,8 @@ export function SamplePoster({ stats }: SamplePosterProps) {
   const revealRef = useRef<HTMLCanvasElement>(null);
   const glareRef = useRef<HTMLSpanElement>(null);
 
+  // Print only once the figure is within a screen of the viewport (most visitors type and go),
+  // then reveal it when a quarter of it is visible.
   useEffect(() => {
     const print = printRef.current;
     const poster = posterRef.current;
@@ -28,31 +30,40 @@ export function SamplePoster({ stats }: SamplePosterProps) {
     if (!print || !poster || !overlay) return;
     let cancelled = false;
     let stopReveal = () => {};
-    let io: IntersectionObserver | null = null;
+    let revealIO: IntersectionObserver | null = null;
     poster.style.visibility = 'hidden';
 
-    renderPoster(poster, model, () => cancelled)
-      .then((result) => {
-        if (!result || cancelled) return;
-        poster.dataset.ready = 'true';
-        io = new IntersectionObserver(
-          (entries) => {
-            if (!entries.some((e) => e.isIntersecting)) return;
-            io?.disconnect();
-            stopReveal = revealPoster(poster, overlay);
-          },
-          { threshold: 0.25 },
-        );
-        io.observe(print);
-      })
-      .catch((error: unknown) => {
-        console.error('[yearbit] Could not print the sample poster.', error);
-        poster.style.visibility = '';
-      });
+    const renderIO = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        renderIO.disconnect();
+        renderPoster(poster, model, () => cancelled)
+          .then((result) => {
+            if (!result || cancelled) return;
+            poster.dataset.ready = 'true';
+            revealIO = new IntersectionObserver(
+              (seen) => {
+                if (!seen.some((e) => e.isIntersecting)) return;
+                revealIO?.disconnect();
+                stopReveal = revealPoster(poster, overlay);
+              },
+              { threshold: 0.25 },
+            );
+            revealIO.observe(print);
+          })
+          .catch((error: unknown) => {
+            console.error('[yearbit] Could not print the sample poster.', error);
+            poster.style.visibility = '';
+          });
+      },
+      { rootMargin: '100% 0px' },
+    );
+    renderIO.observe(print);
 
     return () => {
       cancelled = true;
-      io?.disconnect();
+      renderIO.disconnect();
+      revealIO?.disconnect();
       stopReveal();
     };
   }, [model]);

@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { caption, socialCaption, summary } from '@/components/poster/copy';
-import { loadDitherwave } from '@/components/poster/dither';
-import { downloadPoster } from '@/components/poster/export';
+import { encodePng, pngFilename, savePoster } from '@/components/poster/export';
 import { toPosterModel } from '@/components/poster/model';
 import { renderPoster } from '@/components/poster/render';
 import { revealPoster } from '@/components/poster/reveal';
 import { H, PAPER, W } from '@/components/poster/theme';
+import { mountWaves } from '@/components/waves';
 import type { YearStats } from '@/lib/types';
 import { CopyButton } from './CopyButton';
 import { makeTilt, paintShadow } from './stage';
@@ -32,24 +32,30 @@ export function ResultView({ stats }: ResultViewProps) {
   const revealRef = useRef<HTMLCanvasElement>(null);
   const glareRef = useRef<HTMLSpanElement>(null);
   const shadowRef = useRef<HTMLCanvasElement>(null);
-  const floorRef = useRef<HTMLCanvasElement>(null);
+  const floorRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
-  const [saved, setSaved] = useState<'idle' | 'saved' | 'failed'>('idle');
+  const [saved, setSaved] = useState<'idle' | 'saved' | 'shared' | 'failed'>('idle');
+  /** Encoded as soon as the poster is printed, so a tap can open the share sheet straight away. */
+  const pngRef = useRef<Promise<Blob> | null>(null);
   const savedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(savedTimer.current), []);
 
   const download = async () => {
     const poster = posterRef.current;
     if (!poster || !ready) return;
+    let next: typeof saved = 'idle';
     try {
-      await downloadPoster(poster, model.login);
-      setSaved('saved');
+      pngRef.current ??= encodePng(poster);
+      const outcome = await savePoster(await pngRef.current, model.login);
+      next = outcome === 'shared' ? 'shared' : outcome === 'downloaded' ? 'saved' : 'idle';
     } catch (error: unknown) {
       console.error('[yearbit] Download failed.', error);
-      setSaved('failed');
+      pngRef.current = null;
+      next = 'failed';
     }
+    setSaved(next);
+    // Not cleared on unmount on purpose: if the page is kept alive while hidden, the label still resets.
     clearTimeout(savedTimer.current);
-    savedTimer.current = setTimeout(() => setSaved('idle'), 1800);
+    savedTimer.current = setTimeout(() => setSaved('idle'), next === 'failed' ? 4000 : 1800);
   };
 
   // Print the poster, then let it materialise.
@@ -67,6 +73,8 @@ export function ResultView({ stats }: ResultViewProps) {
         if (!result || cancelled) return;
         poster.dataset.engine = result.engine;
         poster.dataset.ready = 'true';
+        pngRef.current = encodePng(poster);
+        pngRef.current.catch(() => (pngRef.current = null));
         setReady(true);
         stopReveal = revealPoster(poster, overlay);
       })
@@ -90,51 +98,36 @@ export function ResultView({ stats }: ResultViewProps) {
     tilt.start();
     if (shadowRef.current) paintShadow(shadowRef.current);
 
-    let alive = true;
-    let floor: { destroy: () => void } | null = null;
-    let still = 0;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const freeFloor = () => {
-      floor?.destroy();
-      floor = null;
-      floorRef.current?.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
-    };
-    void loadDitherwave().then((dw) => {
-      const target = floorRef.current;
-      if (!alive || !dw || !target) return;
-      try {
-        floor = dw.createDitheredWaves(target, {
-          waveColor: '#17633A',
-          baseColor: PAPER,
-          pixelSize: 3,
-          colorNum: 3,
-          waveSpeed: 0.05,
-          waveFrequency: 2.2,
-          waveAmplitude: 0.4,
-          enableMouseInteraction: false,
-          pixelRatio: 1,
-          disableAnimation: reduce,
-        });
-        // Reduced motion: the shader would still redraw every frame. Keep one frame on screen and stop it.
-        if (reduce) still = requestAnimationFrame(() => (still = requestAnimationFrame(() => floor?.destroy())));
-      } catch {
-        floor = null; // no WebGL2: the stage simply has no floor
-      }
-    });
+    // Without WebGL2 the stage simply has no floor.
+    const unmountFloor = floorRef.current
+      ? mountWaves(
+          floorRef.current,
+          {
+            waveColor: '#17633A',
+            baseColor: PAPER,
+            pixelSize: 3,
+            colorNum: 3,
+            waveSpeed: 0.05,
+            waveFrequency: 2.2,
+            waveAmplitude: 0.4,
+            enableMouseInteraction: false,
+            pixelRatio: 1,
+            disableAnimation: reduce,
+          },
+          { still: reduce },
+        )
+      : () => {};
 
     return () => {
-      alive = false;
-      cancelAnimationFrame(still);
       tilt.stop();
-      freeFloor();
+      unmountFloor();
     };
   }, []);
 
   return (
     <div className="result" ref={zoneRef}>
-      <div className="floor" aria-hidden="true">
-        <canvas ref={floorRef} />
-      </div>
+      <div className="floor" ref={floorRef} aria-hidden="true" />
       <div className="poster-wrap">
         <canvas className="stage-shadow" ref={shadowRef} aria-hidden="true" />
         <div className="tilt" ref={tiltRef}>
@@ -156,14 +149,15 @@ export function ResultView({ stats }: ResultViewProps) {
         </h1>
         <p className="cap">{caption(model)}</p>
         <div className="actions">
-          <button type="button" className="btn primary" onClick={download} disabled={!ready} aria-busy={!ready}>
-            <span aria-live="polite">
-              {!ready ? 'Printing…' : saved === 'saved' ? 'Saved ✓' : saved === 'failed' ? 'Try again' : 'Download PNG'}
-            </span>
+          <button type="button" className="btn primary" onClick={download} aria-disabled={!ready}>
+            {!ready ? 'Printing…' : saved === 'saved' ? 'Saved ✓' : saved === 'shared' ? 'Done ✓' : saved === 'failed' ? "Couldn't save · try again" : 'Download PNG'}
             {ready && saved === 'idle' && <span aria-hidden="true">↓</span>}
           </button>
           <CopyButton text={shareUrl} label="Copy link" />
         </div>
+        <p className="sr-only" role="status">
+          {saved === 'saved' ? `Saved as ${pngFilename(model.login)}` : saved === 'failed' ? "The poster couldn't be saved. Try again." : ready ? 'Poster ready to download.' : ''}
+        </p>
         <div className="url">
           <b>{origin ? `${new URL(origin).host}/${model.login}` : `/${model.login}`}</b>
           <span>shareable</span>

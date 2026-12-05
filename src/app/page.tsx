@@ -1,3 +1,4 @@
+import { io } from 'next/cache';
 import type { CSSProperties } from 'react';
 import { Suspense } from 'react';
 import { HeroWaves } from '@/components/landing/HeroWaves';
@@ -103,10 +104,10 @@ export default function Home() {
       </section>
 
       <section className="how" id="how">
-        <p className="kicker how-kicker">
+        <h2 className="kicker how-kicker">
           <span className="dot" />
           How it works
-        </p>
+        </h2>
         <div className="steps">
           <div className="step">
             <span className="num">01</span>
@@ -149,6 +150,8 @@ export default function Home() {
 
 /** The sample is a real poster: @sahilsaini5's year, from the same cached data as everyone else's. */
 async function Sample() {
-  const result = await getYear(SAMPLE_LOGIN);
-  return result.ok ? <SamplePoster stats={result.stats} /> : <div className="print print-empty" aria-hidden="true" />;
+  await io(); // request-time only, like the poster pages
+  // getYear only throws when the token is missing; the landing page should still work without it.
+  const result = process.env.GITHUB_TOKEN ? await getYear(SAMPLE_LOGIN) : null;
+  return result?.ok ? <SamplePoster stats={result.stats} /> : <div className="print print-empty" aria-hidden="true" />;
 }

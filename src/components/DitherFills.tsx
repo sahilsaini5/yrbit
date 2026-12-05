@@ -35,11 +35,15 @@ function ditherFill(hex: string, rows: number, solid: number, end: number): stri
 /** Sets the fills as CSS variables; until then the text shows in solid colour (see .fills in globals.css). */
 export function DitherFills() {
   useEffect(() => {
+    const fills = {
+      '--fill-bone': ditherFill(BONE, 112, 0.5, 0.14),
+      '--fill-bone-sm': ditherFill(BONE, 36, 0.58, 0.3),
+      '--fill-accent': ditherFill(ACCENT, 80, 0.45, 0.12),
+      '--fill-accent-flat': ditherFill(ACCENT, 16, 0, 0.5),
+    };
+    if (Object.values(fills).includes('none')) return; // no 2D canvas: keep the solid-colour text
     const root = document.documentElement;
-    root.style.setProperty('--fill-bone', ditherFill(BONE, 112, 0.5, 0.14));
-    root.style.setProperty('--fill-bone-sm', ditherFill(BONE, 36, 0.58, 0.3));
-    root.style.setProperty('--fill-accent', ditherFill(ACCENT, 80, 0.45, 0.12));
-    root.style.setProperty('--fill-accent-flat', ditherFill(ACCENT, 16, 0, 0.5));
+    for (const [name, value] of Object.entries(fills)) root.style.setProperty(name, value);
     root.classList.add('fills');
   }, []);
   return null;

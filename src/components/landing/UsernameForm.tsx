@@ -45,6 +45,7 @@ export function UsernameForm() {
     if (!isValidUsername(login)) {
       setError("That isn't a valid GitHub username: letters, numbers and single hyphens, up to 39 characters.");
       shake();
+      inputRef.current?.focus();
       return;
     }
     go(login);
@@ -82,6 +83,7 @@ export function UsernameForm() {
           <button
             key={login}
             type="button"
+            disabled={going}
             onClick={() => {
               if (inputRef.current) inputRef.current.value = login;
               go(login);

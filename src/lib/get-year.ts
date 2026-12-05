@@ -47,12 +47,13 @@ async function loadYear(login: string, day: string): Promise<Loaded> {
  * Wrapped in React's cache so a page and its metadata share one lookup per request.
  */
 export const getYear = cache(async function getYear(login: string): Promise<YearResult> {
+  // Request-time from here on: the clock and the token are never read while prerendering a shell,
+  // so a build without GITHUB_TOKEN still succeeds.
+  await io();
   // A missing token is a deploy mistake: fail loudly as a 500, not as "GitHub is down".
   if (!process.env.GITHUB_TOKEN) {
     throw new Error('GITHUB_TOKEN is not set. Add it to .env.local, or to the Vercel project settings.');
   }
-
-  await io(); // the clock is request-time data: never bake "today" into a prerendered shell
   const day = new Date().toISOString().slice(0, 10);
   try {
     const result = await loadYear(login.toLowerCase(), day);

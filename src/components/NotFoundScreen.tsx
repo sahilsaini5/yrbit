@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { ErrorScreen } from './ErrorScreen';
-import { usePathSegment } from './usePathLogin';
+import { usePathLogin } from './usePathLogin';
 
 export function NotFoundScreen() {
-  const typed = usePathSegment();
+  const typed = usePathLogin(); // only ever a valid-looking username, never free text from the URL
   return (
     <ErrorScreen
       code="404"

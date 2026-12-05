@@ -25,19 +25,3 @@ function loginFromPath(): string {
 export function usePathLogin(): string {
   return useSyncExternalStore(noSubscribe, loginFromPath, () => '');
 }
-
-/** The raw last path segment, for screens that echo what was typed even when it isn't a valid name. */
-export function usePathSegment(): string {
-  return useSyncExternalStore(
-    noSubscribe,
-    () => {
-      const segments = window.location.pathname.split('/').filter(Boolean);
-      try {
-        return segments.length === 1 ? decodeURIComponent(segments[0]).slice(0, 60) : '';
-      } catch {
-        return '';
-      }
-    },
-    () => '',
-  );
-}
