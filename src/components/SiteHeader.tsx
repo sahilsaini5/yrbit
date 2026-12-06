@@ -14,7 +14,9 @@ export function SiteHeader() {
           <span className="star" aria-hidden="true">
             ★
           </span>{' '}
-          Star on GitHub
+          <span>
+            Star<span className="btn-more"> on GitHub</span>
+          </span>
         </a>
       </nav>
     </header>

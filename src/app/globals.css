@@ -469,6 +469,7 @@ html {
     position: relative;
     min-height: 100svh;
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* the input's default width must not widen the column on small phones */
     align-items: center;
     padding: 110px var(--pad) 120px;
     overflow: hidden;
@@ -1081,6 +1082,187 @@ html {
     }
     .reg {
       display: none;
+    }
+  }
+}
+
+/* ---------- phones and tablets ----------
+   The single-column layouts are designed for a thumb, not shrunk from desktop:
+   the form sits in the lower half of the first screen, the poster page keeps
+   Download within reach in a bar along the bottom, and every tap target is at
+   least 44 px tall. */
+@layer base {
+  a,
+  button,
+  label {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  @media (max-width: 960px) {
+    /* Poster page: actions pinned to the bottom edge, so Download is on the first screen. */
+    .result {
+      gap: 28px;
+      padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+    }
+    .poster-wrap {
+      margin-bottom: 28px;
+    }
+    .panel .actions {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 30;
+      flex-wrap: nowrap;
+      padding: 12px max(var(--pad), calc((100% - 560px) / 2)) max(12px, env(safe-area-inset-bottom, 0px));
+      background: rgba(15, 19, 16, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--faint);
+    }
+    .panel .actions .btn {
+      min-height: 52px;
+      white-space: nowrap;
+    }
+    .panel .cap {
+      margin-bottom: 20px;
+    }
+    .url {
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .top {
+      padding-block: 12px;
+    }
+    .top .btn {
+      padding: 10px 13px;
+      min-height: 40px;
+    }
+    .btn-more {
+      display: none;
+    }
+
+    /* Hero: waves up top, words and the form in the thumb zone below. */
+    .hero {
+      align-items: end;
+      padding: 92px var(--pad) calc(36px + env(safe-area-inset-bottom, 0px));
+    }
+    .hero::before {
+      background: linear-gradient(rgba(15, 19, 16, 0.2) 0%, rgba(15, 19, 16, 0.55) 30%, rgba(15, 19, 16, 0.9) 52%, var(--paper) 100%);
+    }
+    .hero .kicker {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-wrap: balance;
+    }
+    .wordmark {
+      font-size: 20.5vw;
+      margin-top: 18px;
+    }
+    .pitch {
+      font-size: 25px;
+      margin-bottom: 26px;
+    }
+    .field-row .btn.primary {
+      min-height: 54px;
+    }
+    .hint {
+      margin-top: 12px;
+    }
+    .try {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: 18px;
+    }
+    .try button {
+      margin-left: 0;
+      padding: 12px 0 6px;
+    }
+
+    /* Sample: headline first, then the print, then the details. */
+    .sample {
+      gap: 0;
+      padding-block: 64px 72px;
+    }
+    .sample-copy {
+      display: contents;
+    }
+    .sample .kicker {
+      order: 1;
+      margin-bottom: 14px;
+    }
+    .sample .h2 {
+      order: 2;
+      font-size: 40px;
+      margin-bottom: 40px;
+    }
+    .sample .print,
+    .sample .print-empty {
+      order: 3;
+    }
+    .sample .spec {
+      order: 4;
+      margin-top: 48px;
+    }
+
+    /* How it works: one compact row per step instead of three tall columns. */
+    .how {
+      padding-bottom: 72px;
+    }
+    .step,
+    .step + .step {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      column-gap: 18px;
+      padding: 22px 0;
+    }
+    .num {
+      grid-row: span 2;
+      font-size: 48px;
+    }
+    .step h3 {
+      margin: 2px 0 6px;
+      font-size: 18px;
+    }
+
+    /* Poster page */
+    .result {
+      padding-top: 72px;
+    }
+    .panel .actions .btn.primary {
+      padding-inline: 14px;
+    }
+    .panel .actions .btn:not(.primary) {
+      padding-inline: 16px;
+    }
+    .mini-btn {
+      padding: 14px 0 14px 16px;
+      margin: -14px 0;
+    }
+    .back {
+      padding: 12px 0;
+      margin-top: 14px;
+    }
+
+    /* Error pages: lead with the words, keep the button in reach. */
+    .err {
+      align-items: end;
+      padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+    }
+    .code {
+      font-size: 34vw;
+    }
+    .err-actions .btn {
+      min-height: 52px;
+    }
+
+    .foot {
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
     }
   }
 }
