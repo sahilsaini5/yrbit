@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from 'next';
 import { Kode_Mono, Martian_Mono } from 'next/font/google';
 import { DitherFills } from '@/components/DitherFills';
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <DitherFills />
         <SiteHeader />
         {children}
+        <Analytics />
       </body>
     </html>
   );
